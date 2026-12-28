@@ -169,20 +169,21 @@ function paint() {
 }
 function save() {
   paint();
-  if(hosted && !linked)return saveDraft();
+  if(hosted){lastAction=Date.now();saveDraft();if(!linked)return;}
   if (!local && !hosted) return;
   const body = JSON.stringify(s);
   queue = queue.then(async () => {
     try {
+      if(hosted&&!linked)return;
       const r = hosted ? await hostedPost(body) : await fetch("/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
       });
       if (!r.ok) throw Error();
-      $("#status").textContent = hosted ? "Hosted match · 800 × 180" : "Local server connected · 800 × 180";
+      if(hosted)lastWrite=Date.now();else $("#status").textContent="Local server connected · 800 × 180";
     } catch {
-      $("#status").textContent = "Sync failed · check server and reload";
+      if(hosted)connection(false);else $("#status").textContent = "Sync failed · check server and reload";
     }
   });
 }
@@ -199,7 +200,7 @@ function connect() {
     paint();
     if (!obs) {
       stream.close();
-      $("#status").textContent = hosted ? "Hosted match · 800 × 180" : "Local server connected · 800 × 180";
+      if(hosted)lastWrite=Date.now();else $("#status").textContent="Local server connected · 800 × 180";
     }
   };
 }
@@ -212,7 +213,7 @@ function show(msg, link = false) {
 }
 let source = hosted ? "" : "http://localhost:4173/overlay";
 function setup() {
-  $("#help").onclick = () => hosted && !linked ? show("Hosted sync is unavailable. Use the local Node server or configure Redis on the hosting project.") :
+  $("#help").onclick = () => hosted && !linked ? show("Hosted sync is unavailable. Click Retry sync or use the local Node server.") :
     show(
       (local || hosted ? "" : "Preview only. Unzip MatchLayer and run npm start first. ") +
         "In OBS add a Browser Source, leave Local file off, paste this URL and set 800 × 180. Keep the server running or the hosted project available.",

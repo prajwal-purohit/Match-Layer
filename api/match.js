@@ -27,13 +27,15 @@ module.exports=async function match(req,res){
   const fail=code=>res.writeHead(code).end();
   res.setHeader("Cache-Control","private, no-store");
   res.setHeader("X-Content-Type-Options","nosniff");
-  if(!url || !token)return fail(503);
+
   const post=req.method==="POST";
   if(!post && req.method!=="GET")return fail(405);
   const h=req.headers;
   if(post && (h.origin!=="https://"+h.host || h["content-type"]?.split(";")[0]!=="application/json" ||
      (h["sec-fetch-site"] && h["sec-fetch-site"]!=="same-origin")))return fail(403);
   if(Number(h["content-length"])>1100000)return fail(413);
+  if(!url && !token) return require("../server/runtime")(req,res,valid);
+  if(!url || !token)return fail(503);
   const headers={Authorization:"Bearer "+token};
   const controller=new AbortController();
   const stop=()=>controller.abort();

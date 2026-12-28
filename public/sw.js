@@ -1,4 +1,4 @@
-const key = "matchlayer-5";
+const key = "matchlayer-6";
 self.oninstall = (e) =>
   e.waitUntil(
     caches

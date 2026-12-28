@@ -1,6 +1,10 @@
 # Match-Layer
 Match Scorecard for OBS Live Streaming!
 
+## Public website
+Open the HTTPS dashboard in a browser that allows cookies. Wait for **Temporary sync** or **Hosted match**, click **Copy OBS URL** and paste the complete link into an OBS Browser Source at 800 × 180. Keep the controller tab open. No sign-in, personal API key or separate database is required for temporary sync. Refresh the OBS source after a long pause. If disconnected, use Retry sync. The downloadable HTML is an independent preview.
+
+## Local Node mode
 1. Unzip the folder. Install Node.js 22 or 24 and open a terminal inside MatchLayer. Run `npm start`. No npm install, keys or accounts needed.
 2. Open http://localhost:4173 in one controlling browser. Keep the terminal running. The standalone HTML is an independent preview.
 3. Click Copy OBS URL. In OBS add Browser Source, leave Local file unchecked, paste http://localhost:4173/overlay and set width 800 and height 180. Leave background transparent. Position the source in your scene. Use OBS setup for the selectable link. If another application occupies 4173, close that application before starting.
@@ -10,8 +14,9 @@ Match Scorecard for OBS Live Streaming!
 
 The loopback server stores a single match in memory and sends snapshots to OBS via Server-Sent Events. Restart clears it. Refresh the controller after a server restart. Use a trusted computer and one controller. Do not expose this unauthenticated server publicly.
 
-## Optional Vercel deployment
-Use the repository root containing package.json. Read [docs/VERCEL.md](docs/VERCEL.md) before deployment. Hosted synchronization requires the two server-side Upstash Redis settings. Visitors open the dashboard without signing in. Each browser receives an independent match and a read-only OBS link. Without storage the dashboard works in browser-only mode. Local mode needs neither. Run `npm test` for offline checks.
+## Vercel hosting
+Deploy the repository root. The same controller and overlay use Vercel Runtime Cache in iad1 automatically if both Redis variables are absent. Cache is temporary, quota-limited and subject to eviction. Use the included local server for offline operation. Optional Upstash instructions, timing limits and recovery steps are in [docs/VERCEL.md](docs/VERCEL.md). Run `npm test` for offline checks.
+
 ## 2026/27 reference snapshot
 - Champions League league phase, provisional 36 https://www.uefa.com/uefachampionsleague/clubs/
 - La Liga 20 https://www.laliga.com/en-US/laliga-easports/clubs
