@@ -169,6 +169,7 @@ function paint() {
 }
 function save() {
   paint();
+  if(hosted && !linked)return saveDraft();
   if (!local && !hosted) return;
   const body = JSON.stringify(s);
   queue = queue.then(async () => {
@@ -209,9 +210,9 @@ function show(msg, link = false) {
   $("#info").showModal();
   if (link) $("#url").select();
 }
-let source = "http://localhost:4173/overlay";
+let source = hosted ? "" : "http://localhost:4173/overlay";
 function setup() {
-  $("#help").onclick = () =>
+  $("#help").onclick = () => hosted && !linked ? show("Hosted sync is unavailable. Use the local Node server or configure Redis on the hosting project.") :
     show(
       (local || hosted ? "" : "Preview only. Unzip MatchLayer and run npm start first. ") +
         "In OBS add a Browser Source, leave Local file off, paste this URL and set 800 × 180. Keep the server running or the hosted project available.",
@@ -224,7 +225,7 @@ function setup() {
       setTimeout(() => ($("#copy").textContent = "Copy OBS URL"), 2500);
     } catch {
       show(
-        "Copy the selected URL with Ctrl+C or ⌘C. Use an 800 × 180 Browser Source with the local server running.",
+        "Copy the selected URL with Ctrl+C or ⌘C. Use an 800 × 180 Browser Source with the local server or hosted project available.",
         true,
       );
     }

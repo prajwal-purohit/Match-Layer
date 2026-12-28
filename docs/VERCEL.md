@@ -1,15 +1,22 @@
-# Optional hosted mode
-Local mode works with no service. Hosted mode requires HTTPS, Node functions and Upstash Redis with REST Pub/Sub. A static-only host cannot synchronize OBS. No live deployment was made. The API was tested against a Redis stand-in. Verify your actual Redis plan, streaming, function duration and OBS browser before going on air.
+# Public hosted mode
 
-1. Upload the contents of MatchLayer, including the root package.json, vercel.json, api and public directories. Import that root in Vercel with the Other framework preset. Use the supplied public output directory. No custom build command or npm start is needed on Vercel.
-2. Connect a dedicated Upstash Redis instance via the Vercel Marketplace. In Project Settings, Environment Variables, verify the following exact server-only names. If the integration uses other prefixes, map the corresponding values manually. Use separate storage and keys for previews or keep previews disabled.
-   - UPSTASH_REDIS_REST_URL is the HTTPS endpoint without a trailing slash.
-   - UPSTASH_REDIS_REST_TOKEN is the standard write-capable REST token.
-   - MATCHLAYER_ADMIN is a high-entropy controller passphrase. Generate it locally with a password manager or `openssl rand -hex 32`. Keep it private. Never use the Redis token as the controller password.
-3. Deploy after setting the variables. Open the HTTPS root in one trusted browser, sign in with the controller passphrase and use Copy OBS URL. The admin secret is held in page memory only. Do not enter it in a third-party preview. OBS needs access to the site and API. Vercel deployment protection can block an unauthenticated OBS browser. Use localhost if necessary.
-4. Paste the complete link including its # fragment into an 800 × 180 Browser Source. The fragment grants read-only access to one match. Keep it private and out of screenshots. The controller stores a random session ID per browser profile. Use a distinct browser profile per independent match. Refresh and sign in again to recover the same session. Reset clears the current match without rotating its link. Rotate MATCHLAYER_ADMIN and redeploy to invalidate all viewer links.
-5. Check the clock, announced minutes and both goals before streaming. For the hosted mode keep the OBS computer and controller clocks synchronized. OBS reconnects automatically when each short stream ends. Verify across a reconnect after a minute. Missing storage or admin settings return HTTP 503. A rejected key returns 403. No hosted in-memory fallback exists.
+Open the HTTPS site. No login, account or personal access key is needed. With storage connected, press **Copy OBS URL** and paste the full link, including the fragment, into a Browser Source at 800 × 180. Replace links from older versions. Reloading the controller in the same browser restores the session.
 
-The last snapshot includes uploaded crests and expires after 24 hours without an update. Redis stores the snapshot and pushes change notifications. The viewer receives snapshots via authenticated streaming requests and runs the timer locally. Each function stream is limited to about 47 seconds before reconnecting. This consumes hosting and Redis quotas. Apply rate limits to the API for a public domain and check provider usage. This is a private single-operator tool, not a multi-user account system.
+## Hosting configuration
+
+Use the repository root with package.json, public, api and vercel.json on Vercel. Use the Other preset and the supplied public output directory. The hosting operator connects an Upstash Redis instance with REST Pub/Sub. Only the following server-side environment variables are required.
+
+- UPSTASH_REDIS_REST_URL is the HTTPS REST endpoint.
+- UPSTASH_REDIS_REST_TOKEN is the write-capable REST token.
+
+If the integration uses other names, map the two values above in Vercel settings. Keep these values out of public files and use separate databases for untrusted previews. Redeploy after changing settings. Public visitors need access to the site and API. With no Redis settings, scoring works as a local browser draft only and hosted OBS sync is disabled. A draft is not uploaded automatically when Redis becomes available. Local Node mode is independent of Redis.
+
+## Session behaviour
+
+The server creates a random match ID and a separate random write secret in a Secure, HttpOnly, SameSite=Strict, host-only cookie. One browser profile controls one match per domain. Multiple tabs share the cookie, so use one controlling tab. Separate profiles start independent matches. Clearing cookies loses control of the existing match. No account recovery exists. The read-only viewer link uses a separate derived capability in its fragment. The overlay omits cookies from API requests. Anyone with this URL can view the match. Keep it private. Reset clears the scoreboard without rotating its URL.
+
+Access expires after 24 hours without a controller visit or successful write. Uploaded crests are included in snapshots which expire 24 hours after the last write. Redis stores capability digests. The server limits snapshots to 1.1 MB and enforces per-minute limits of 240 requests per IP, 15 new matches per IP, 120 updates per match and 40 viewer connections per match. Monitor quotas and apply provider firewall limits for public traffic. Browser cookies must be enabled. Same-browser cookies are private to that host, so use one consistent domain.
+
+The viewer receives Redis Pub/Sub changes through bounded streams. It reconnects after about 47 seconds and reads the latest snapshot. Keep both clocks synchronized. Verify a goal and refresh across at least one reconnect before streaming. HTTP 503 indicates missing storage settings. HTTP 429 means a rate limit was reached.
 
 [Upstash Vercel integration](https://upstash.com/docs/redis/howto/vercelintegration) · [Redis REST Pub/Sub](https://upstash.com/docs/redis/features/restapi) · [Vercel function limits](https://vercel.com/docs/functions/limitations)
