@@ -1,0 +1,6 @@
+{
+ "framework":null,
+ "outputDirectory":"public",
+ "rewrites":[{"source":"/overlay","destination":"/index.html"}],
+ "functions":{"api/match.js":{"maxDuration":60}}
+}

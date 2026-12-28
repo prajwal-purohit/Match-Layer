@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta
+    name="theme-color"
+    content="#101319"
+  /><title>MatchLayer</title>
+  <script>
+    const obs = location.pathname === "/overlay",
+      local = ["localhost", "127.0.0.1"].includes(location.hostname) && location.port === "4173";
+    if (obs) document.documentElement.className = "obs";
+    if (local && !obs) document.write('<link rel="manifest" href="/manifest.webmanifest">');
+  </script>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <main>
+    <header>
+      <b class="brand"
+        ><svg width="36" height="36" viewBox="0 0 36 36">
+          <path fill="#498aff" d="M1 22 18 14 35 22 18 30Z" />
+          <path fill="#62f2c5" d="M1 14 18 6 35 14 18 22Z" /></svg
+        >MatchLayer</b
+      ><button id="copy" class="primary">
+        <svg width="16" height="16" stroke="currentColor" fill="none" stroke-width="1.6">
+          <rect x="5" y="5" width="10" height="10" rx="2" />
+          <path d="M3 11H1V1H11V3" /></svg
+        >Copy OBS URL
+      </button>
+    </header>
+    <section id="stage">
+      <svg
+        class="pitch"
+        viewBox="0 0 1000 400"
+        preserveAspectRatio="none"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          d="M500 0V400M30 10H970V390H30ZM30 82H182V318H30M970 82H818V318H970M30 145H86V255H30M970 145H914V255H970"
+        />
+        <circle cx="500" cy="200" r="103" />
+        <path d="M182 145Q233 200 182 255M818 145Q767 200 818 255" />
+      </svg>
+      <span class="tag">Overlay preview</span><button id="view">▦ &nbsp; Transparency</button
+      ><small id="status"></small>
+      <div class="bug">
+        <div class="board">
+          <div class="side"><img alt="" /><b></b></div>
+          <div class="core">
+            <div class="numbers"><strong></strong><i></i><strong></strong></div>
+            <div id="timer"></div>
+          </div>
+          <div class="side"><img alt="" /><b></b></div>
+        </div>
+        <div id="addedBadge" hidden></div>
+        <div id="labels" hidden><span></span><span></span></div>
+        <div id="tally" hidden></div>
+      </div>
+    </section>
+    <div class="grid">
+      <article id="mid">
+        <div class="row spread">
+          <h2>Match clock</h2>
+          <span class="tag" id="running"></span>
+        </div>
+        <select id="period" aria-label="Match phase"></select>
+        <div id="clock"></div>
+        <form class="row" id="adjust">
+          <input
+            class="fill"
+            id="time"
+            placeholder="MM:SS"
+            aria-label="Elapsed time"
+            required
+            pattern="[0-9]{1,4}:[0-5][0-9]"
+          /><button>Set time</button>
+        </form>
+        <div class="row addedControls">
+          <label for="minutes" class="fill">Added time (min)</label>
+          <input id="minutes" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="0" />
+          <button type="button" id="clearMinutes">Clear</button>
+        </div>
+        <button id="start" class="primary"></button>
+      </article>
+    </div>
+    <article class="row spread wrap">
+      <label><input id="pens" type="checkbox" /> Penalty shootout</label
+      ><label
+        ><select id="names" aria-label="Team labels">
+          <option value="none">Crests only</option>
+          <option value="codes">Crests + codes</option>
+          <option value="full">Full names</option>
+        </select></label
+      ><label><input type="checkbox" id="quiet" /> Fade goals</label><button id="help">OBS setup</button
+      ><button id="reset">Reset match</button>
+    </article>
+    <p><small>Use +1 and − for silent corrections.</small></p>
+    <p><small id="note"></small></p>
+  </main>
+  <dialog id="info">
+    <h2>MatchLayer</h2>
+    <p id="message"></p>
+    <input readonly id="url" /><button onclick="this.parentNode.close()">Close</button>
+  </dialog>
+  <dialog id="edit">
+    <form id="editor">
+      <div class="row spread">
+        <h2 id="title"></h2>
+        <button type="button" onclick="edit.close()">×</button>
+      </div>
+      <select id="league" aria-label="Competition">
+        <option value="">All Teams · full directory</option>
+        <optgroup label="2026/27">
+          <option value="U">UEFA Champions League</option>
+          <option value="P">Premier League · England</option>
+          <option value="L">La Liga · Spain</option>
+          <option value="I">Serie A · Italy</option>
+          <option value="D">Bundesliga · Germany</option>
+          <option value="F">Ligue 1 · France</option>
+          <option value="C">Copa del Rey · draw pool</option>
+          <option value="E">FA Cup · accepted clubs</option>
+        </optgroup>
+        <option value="N">National teams</option>
+        <option value="B">More English entries · unconfirmed</option>
+        <option value="X">Competition &amp; association artwork</option>
+      </select>
+      <input id="query" placeholder="Search teams, countries or codes" autocomplete="off" /><small
+        id="count"
+      ></small>
+      <div id="results"></div>
+      <label>Team name<input required id="clubname" maxlength="90" /></label>
+      <div class="row">
+        <label class="fill">Code<input id="abbr" maxlength="3" required /></label
+        ><label class="fill">Manual colour<input id="color" type="color" /></label>
+      </div>
+      <div class="row">
+        <button type="button" class="fill" id="homeKit"><i></i> Home kit</button
+        ><button type="button" class="fill" id="awayKit"><i></i> Away kit</button>
+      </div>
+      <p id="kitNote"></p>
+      <label
+        >Custom crest · PNG, JPEG, WebP or SVG<input
+          id="file"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+      /></label>
+      <div class="row spread">
+        <img id="sample" width="40" height="40" alt="" /><button type="button" id="clearLogo">
+          Remove crest</button
+        ><button class="primary">Save team</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/js/catalogue.js"></script>
+  <dialog id="login"><form id="signIn"><h2>Hosted match</h2>
+ <label>Controller access key<input type="password" autocomplete="current-password" id="admin" required /></label>
+ <p id="loginError" role="alert"></p><button class="primary">Open controller</button>
+ </form></dialog>
+ <script src="/js/hosted.js"></script>
+ <script src="/js/app.js"></script>
+  <!--Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+--></html>
