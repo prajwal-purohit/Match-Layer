@@ -11,6 +11,16 @@
     if (local && !obs) document.write('<link rel="manifest" href="/manifest.webmanifest">');
   </script>
   <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .controller-tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+    .controller-tabs button{flex:1;min-width:108px}
+    .controller-tabs button[aria-selected="true"]{background:#62f2c5;color:#071e1c;border-color:#62f2c5}
+    .controller-tabs button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    .controller-panel:not([hidden]){display:block}
+    .controller-panel > article{margin-top:16px}
+    .setup-guide ol{line-height:1.8;padding-left:22px}
+    .setup-guide p{line-height:1.6;color:#a3b1c8}
+  </style>
   <main>
     <header>
       <b class="brand"
@@ -25,6 +35,11 @@
         >Copy OBS URL
       </button>
     </header>
+    <nav class="controller-tabs" role="tablist" aria-label="Controller sections">
+      <button type="button" id="tab-match" role="tab" aria-controls="panel-match" aria-selected="true" tabindex="0">Match control</button>
+      <button type="button" id="tab-display" role="tab" aria-controls="panel-display" aria-selected="false" tabindex="-1">Display</button>
+      <button type="button" id="tab-setup" role="tab" aria-controls="panel-setup" aria-selected="false" tabindex="-1">OBS setup</button>
+    </nav>
     <section id="stage">
       <svg
         class="pitch"
@@ -56,6 +71,7 @@
         <div id="tally" hidden></div>
       </div>
     </section>
+    <div id="panel-match" class="controller-panel" role="tabpanel" aria-labelledby="tab-match">
     <div class="grid">
       <article id="mid">
         <div class="row spread">
@@ -83,17 +99,40 @@
       </article>
     </div>
     <article class="row spread wrap">
-      <label><input id="pens" type="checkbox" /> Penalty shootout</label
-      ><label
-        ><select id="names" aria-label="Team labels">
-          <option value="none">Crests only</option>
-          <option value="codes">Crests + codes</option>
-          <option value="full">Full names</option>
-        </select></label
-      ><label><input type="checkbox" id="quiet" /> Fade goals</label><button id="help">OBS setup</button
-      ><button id="reset">Reset match</button>
+      <label><input id="pens" type="checkbox" /> Penalty shootout</label>
+      <button id="reset">Reset match</button>
     </article>
     <p><small>Use +1 and − for silent corrections.</small></p>
+    </div>
+    <div id="panel-display" class="controller-panel" role="tabpanel" aria-labelledby="tab-display" hidden>
+      <article>
+        <h2>Overlay display</h2>
+        <p><small>Choose the labels and animation style shown in the preview and live OBS overlay. To edit teams or crests, return to Match control.</small></p>
+        <div class="row spread wrap">
+          <label>Team labels
+            <select id="names" aria-label="Team labels">
+              <option value="none">Crests only</option>
+              <option value="codes">Crests + codes</option>
+              <option value="full">Full names</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="quiet" /> Fade goals</label>
+        </div>
+      </article>
+    </div>
+    <div id="panel-setup" class="controller-panel" role="tabpanel" aria-labelledby="tab-setup" hidden>
+      <article class="setup-guide">
+        <h2>Connect your OBS overlay</h2>
+        <ol>
+          <li>Click <strong>Copy OBS URL</strong> in the header.</li>
+          <li>In OBS Studio, add a Browser Source and leave Local file unchecked.</li>
+          <li>Paste the complete URL and set the source dimensions to 800 × 180.</li>
+          <li>Position the source in your scene and keep the MatchLayer controller open.</li>
+        </ol>
+        <p>The overlay is transparent and follows your manual score and clock controls. Keep your session link private. If temporary hosted sync disconnects, retry or refresh the source.</p>
+        <button id="help" type="button">Show OBS source URL</button>
+      </article>
+    </div>
     <p><small id="note"></small></p>
     <p><small><a href="https://github.com/prajwal-purohit/Match-Layer" target="_blank" rel="noopener noreferrer" style="color:inherit;text-underline-offset:3px">View source on GitHub</a></small></p>
   </main>
@@ -154,6 +193,34 @@
   <script src="/js/catalogue.js"></script>
  <script src="/js/hosted.js"></script>
  <script src="/js/app.js"></script>
+  <script>
+    (() => {
+      if (location.pathname === "/overlay") return;
+      const tabs = [...document.querySelectorAll(".controller-tabs [role=tab]")];
+      const stage = document.getElementById("stage");
+      function selectTab(tab) {
+        for (const item of tabs) {
+          const active = item === tab;
+          item.setAttribute("aria-selected", String(active));
+          item.tabIndex = active ? 0 : -1;
+          document.getElementById(item.getAttribute("aria-controls")).hidden = !active;
+        }
+        stage.hidden = tab.id === "tab-setup";
+      }
+      for (const [i, tab] of tabs.entries()) {
+        tab.addEventListener("click", () => selectTab(tab));
+        tab.addEventListener("keydown", (event) => {
+          const next = event.key === "ArrowRight" ? (i + 1) % tabs.length
+            : event.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length
+            : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
+          if (next < 0) return;
+          event.preventDefault();
+          selectTab(tabs[next]);
+          tabs[next].focus();
+        });
+      }
+    })();
+  </script>
   <!--Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
