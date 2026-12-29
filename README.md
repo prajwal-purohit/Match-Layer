@@ -1,5 +1,20 @@
-# Match-Layer
-Match Scorecard for OBS Live Streaming!
+# MatchLayer
+
+A manually controlled football scoreboard and transparent browser-source overlay for OBS Studio. Designed for live streaming with customizable club crests, match clocks, added time, penalties and goal animations.
+
+**[Open MatchLayer](https://prajwal-match-layer.vercel.app/)** · [Source code](https://github.com/prajwal-purohit/Match-Layer) · [Portfolio](https://prajwalpurohit.vercel.app/)
+
+## Features
+
+- Single-page match controller with live overlay preview and a copyable OBS source URL.
+- Manual score corrections, adjustable running clock, stoppage-time badge and penalty shootout counters.
+- Searchable team directory, editable colors and names, and custom crest uploads.
+- Transparent broadcast overlay with directional goal animations and optional team labels.
+- Local Node.js mode with server-sent events; hosted Vercel sessions use temporary Runtime Cache without a separate database by default.
+
+## Technology
+
+HTML, CSS, JavaScript, Node.js, Server-Sent Events, Vercel Functions and Runtime Cache. Offline checks use Node's built-in test runner.
 
 ## Public website
 Open the HTTPS dashboard in a browser that allows cookies. Wait for **Temporary sync** or **Hosted match**, click **Copy OBS URL** and paste the complete link into an OBS Browser Source at 800 × 180. Keep the controller tab open. No sign-in, personal API key or separate database is required for temporary sync. Refresh the OBS source after a long pause. If disconnected, use Retry sync. The downloadable HTML is an independent preview.
